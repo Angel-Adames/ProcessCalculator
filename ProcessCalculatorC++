@@ -1,0 +1,104 @@
+#include <iostream>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+struct Process {
+    int id;
+    int burstTime;
+    int waitingTime;
+    int turnaroundTime;
+};
+
+// ---------- FCFS Scheduling ----------
+void FCFS(Process p[], int n) {
+    int totalWaiting = 0, totalTurnaround = 0;
+    p[0].waitingTime = 0;
+    p[0].turnaroundTime = p[0].burstTime;
+
+    for (int i = 1; i < n; i++) {
+        p[i].waitingTime = p[i - 1].waitingTime + p[i - 1].burstTime;
+        p[i].turnaroundTime = p[i].waitingTime + p[i].burstTime;
+    }
+
+    cout << "----------------- FCFS -----------------" << endl;
+    cout << "Process ID | Waiting Time | Turnaround Time" << endl;
+
+    for (int i = 0; i < n; i++) {
+        cout << setw(6) << "P" << p[i].id
+            << setw(13) << p[i].waitingTime
+            << setw(18) << p[i].turnaroundTime << endl;
+
+        totalWaiting += p[i].waitingTime;
+        totalTurnaround += p[i].turnaroundTime;
+    }
+
+    cout << "---------------------------------------------" << endl;
+    cout << "Average Waiting Time: " << fixed << setprecision(2)
+        << (float)totalWaiting / n << endl;
+    cout << "Average Turnaround Time: " << fixed << setprecision(2)
+        << (float)totalTurnaround / n << endl;
+    cout << endl;
+}
+
+// ---------- SJF Scheduling ----------
+void SJF(Process p[], int n) {
+    // Sort by burst time (shortest first)
+    sort(p, p + n, [](Process a, Process b) {
+        return a.burstTime < b.burstTime;
+        });
+
+    int totalWaiting = 0, totalTurnaround = 0;
+    p[0].waitingTime = 0;
+    p[0].turnaroundTime = p[0].burstTime;
+
+    for (int i = 1; i < n; i++) {
+        p[i].waitingTime = p[i - 1].waitingTime + p[i - 1].burstTime;
+        p[i].turnaroundTime = p[i].waitingTime + p[i].burstTime;
+    }
+
+    cout << "----------------- SJF -----------------" << endl;
+    cout << "Process ID | Waiting Time | Turnaround Time" << endl;
+
+    for (int i = 0; i < n; i++) {
+        cout << setw(6) << "P" << p[i].id
+            << setw(13) << p[i].waitingTime
+            << setw(18) << p[i].turnaroundTime << endl;
+
+        totalWaiting += p[i].waitingTime;
+        totalTurnaround += p[i].turnaroundTime;
+    }
+
+    cout << "---------------------------------------------" << endl;
+    cout << "Average Waiting Time: " << fixed << setprecision(2)
+        << (float)totalWaiting / n << endl;
+    cout << "Average Turnaround Time: " << fixed << setprecision(2)
+        << (float)totalTurnaround / n << endl;
+}
+
+int main() {
+    Process processes[] = {
+        {1, 2, 0, 0},
+        {2, 1, 0, 0},
+        {3, 8, 0, 0},
+        {4, 4, 0, 0},
+        {5, 5, 0, 0}
+    };
+
+    int n = sizeof(processes) / sizeof(processes[0]);
+
+    // Run FCFS
+    FCFS(processes, n);
+
+    // Reinitialize and run SJF
+    Process processes2[] = {
+        {1, 2, 0, 0},
+        {2, 1, 0, 0},
+        {3, 8, 0, 0},
+        {4, 4, 0, 0},
+        {5, 5, 0, 0}
+    };
+    SJF(processes2, n);
+
+    return 0;
+}
